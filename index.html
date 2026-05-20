@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة المعدل الجزائري</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090f; --bg2:#0d1117; --bg3:#131c2b;
+  --card:#111827; --border:#1e2d42; --border2:#2a3f5a;
+  --text:#e2eaf8; --muted:#5c7a99;
+  --accent:#3dd9b3; --gold:#f0a500; --red:#f05252; --blue:#4f8ef7;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(61,217,179,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(61,217,179,0.03) 1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none;z-index:0;}
+
+/* HEADER */
+header{position:relative;z-index:10;padding:24px 36px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(61,217,179,0.04) 0%,transparent 100%);}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#1ba98a);
+  display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 20px rgba(61,217,179,0.3);}
+.logo-text h1{font-size:17px;font-weight:700;line-height:1.2;}
+.logo-text p{font-size:10px;color:var(--muted);margin-top:1px;}
+.live-badge{display:flex;align-items:center;gap:7px;padding:5px 13px;border:1px solid rgba(61,217,179,0.25);
+  border-radius:50px;font-size:11px;color:var(--accent);background:rgba(61,217,179,0.06);font-weight:600;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1.4s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ONE-COLUMN LAYOUT */
+.page{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:28px 32px;display:flex;flex-direction:column;gap:22px;}
+
+/* SELECTS CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 24px;animation:fadeUp 0.4s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;
+  margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title::before{content:'';width:3px;height:13px;background:var(--accent);border-radius:2px;display:inline-block;}
+.select-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.sel-wrap label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;}
+select{width:100%;padding:9px 32px 9px 11px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+  color:var(--text);font-size:13px;font-family:'Cairo',sans-serif;direction:rtl;outline:none;cursor:pointer;
+  appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235c7a99' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 11px center;transition:border-color .2s,box-shadow .2s;}
+select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,217,179,0.1);}
+select:disabled{opacity:.4;cursor:not-allowed;}
+select option{background:var(--bg2);}
+
+/* SUBJECTS HEADER */
+.subjects-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.btn-add{display:flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(61,217,179,0.08);
+  border:1px solid rgba(61,217,179,0.25);border-radius:9px;color:var(--accent);font-size:12px;font-weight:700;
+  font-family:'Cairo',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-add:hover{background:rgba(61,217,179,0.16);}
+.empty-hint{text-align:center;padding:56px 20px;color:var(--muted);}
+.empty-hint .icon{font-size:42px;margin-bottom:10px;display:block;opacity:.5;}
+.empty-hint p{font-size:14px;line-height:2;}
+
+/* SUBJECTS GRID */
+.subjects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:13px;}
+.sub-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px;
+  transition:border-color .2s;animation:fadeUp .3s ease both;position:relative;}
+.sub-card:hover{border-color:var(--border2);}
+.sub-card.passing{border-color:rgba(61,217,179,0.22);}
+.sub-card.failing{border-color:rgba(240,82,82,0.22);}
+.sub-strip{position:absolute;top:0;right:0;width:4px;height:100%;border-radius:0 13px 13px 0;
+  background:var(--border);transition:background .3s;}
+.sub-card.passing .sub-strip{background:linear-gradient(180deg,var(--accent),#1ba98a);}
+.sub-card.failing  .sub-strip{background:linear-gradient(180deg,var(--red),#c0392b);}
+.sub-top{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
+.input-name{flex:1;background:transparent;border:none;border-bottom:1px dashed var(--border2);
+  color:var(--text);font-size:13px;font-weight:700;font-family:'Cairo',sans-serif;direction:rtl;
+  outline:none;padding:2px 3px;min-width:0;transition:border-color .2s;}
+.input-name:focus{border-bottom-color:var(--accent);}
+.coeff-wrap{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.coeff-lbl{font-size:10px;color:var(--muted);}
+.input-coeff{width:40px;padding:3px 5px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:6px;color:var(--accent);font-size:13px;font-weight:800;font-family:'Cairo',sans-serif;
+  text-align:center;outline:none;transition:border-color .2s;}
+.input-coeff:focus{border-color:var(--accent);}
+.btn-del{width:23px;height:23px;border:none;border-radius:6px;background:rgba(240,82,82,0.08);
+  color:var(--red);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;
+  transition:background .2s;flex-shrink:0;}
+.btn-del:hover{background:rgba(240,82,82,0.2);}
+.toggles{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap;}
+.tog{padding:2px 9px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);
+  color:var(--muted);font-size:10px;font-weight:700;font-family:'Cairo',sans-serif;cursor:pointer;transition:all .2s;}
+.tog.on-td{background:rgba(79,142,247,0.12);border-color:var(--blue);color:var(--blue);}
+.tog.on-tp{background:rgba(240,165,0,0.12);border-color:var(--gold);color:var(--gold);}
+.exam-pill{padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;
+  background:rgba(61,217,179,0.08);border:1px solid rgba(61,217,179,0.2);color:var(--accent);}
+.grade-row{display:flex;gap:7px;margin-bottom:9px;}
+.grade-field{flex:1;min-width:56px;}
+.grade-field label{display:block;font-size:10px;color:var(--muted);text-align:center;margin-bottom:1px;}
+.pct-tag{font-size:9px;color:var(--gold);display:block;text-align:center;margin-bottom:2px;}
+.grade-field input{width:100%;padding:6px 3px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:7px;color:var(--text);font-size:14px;font-weight:700;text-align:center;
+  font-family:'Cairo',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;}
+.grade-field input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(61,217,179,0.1);}
+.grade-field input.ok{border-color:var(--accent);}
+.grade-field input.err{border-color:var(--red);}
+.sub-result{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);}
+.sub-result .lbl{font-size:11px;color:var(--muted);}
+.sub-score{font-size:19px;font-weight:900;color:var(--muted);transition:color .3s;}
+.sub-score.pass{color:var(--accent);}
+.sub-score.fail{color:var(--red);}
+
+/* ══ RESULTS PANEL (bottom) ══ */
+.results-panel{background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:28px;display:none;animation:fadeUp .5s ease both;}
+.results-panel.visible{display:block;}
+
+/* ══ RESULT CENTER ══ */
+.res-center{text-align:center;padding:8px 0;}
+.avg-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.avg-denom{font-size:14px;color:var(--muted);margin-top:2px;}
+.motiv{margin-top:16px;font-size:14px;font-weight:600;line-height:1.7;
+  padding:12px 20px;border-radius:12px;display:none;}
+.motiv.pass{background:rgba(61,217,179,0.07);border:1px solid rgba(61,217,179,0.2);color:var(--accent);}
+.motiv.fail{background:rgba(240,82,82,0.07);border:1px solid rgba(240,82,82,0.2);color:#f08080;}
+.motiv.visible{display:block;}
+
+/* top row: avg + verdict + stats */
+
+
+
+.big-avg{font-size:72px;font-weight:900;line-height:1;color:var(--muted);transition:color .4s,text-shadow .4s;}
+.big-avg.pass{color:var(--accent);text-shadow:0 0 40px rgba(61,217,179,0.35);}
+.big-avg.fail{color:var(--red);text-shadow:0 0 36px rgba(240,82,82,0.3);}
+.avg-denom{font-size:13px;color:var(--muted);}
+
+.verdict{display:inline-block;padding:7px 22px;border-radius:50px;font-size:16px;font-weight:700;
+  opacity:0;transform:translateY(5px);transition:opacity .3s,transform .3s;}
+.verdict.visible{opacity:1;transform:translateY(0);}
+.verdict.pass{background:rgba(61,217,179,0.12);border:1px solid rgba(61,217,179,0.3);color:var(--accent);}
+.verdict.fail{background:rgba(240,82,82,0.1);border:1px solid rgba(240,82,82,0.25);color:var(--red);}
+
+
+
+
+
+
+
+
+
+
+/* divider */
+
+
+/* ══ CREDIT SECTION ══ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* BOTTOM BAR */
+.bottom-bar{display:flex;justify-content:flex-end;}
+.btn-save{padding:10px 20px;background:transparent;border:1px solid var(--border2);border-radius:10px;
+  color:var(--muted);font-size:13px;font-family:'Cairo',sans-serif;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:7px;}
+.btn-save:hover{border-color:var(--accent);color:var(--accent);background:rgba(61,217,179,0.05);}
+.btn-save.saved{border-color:var(--accent);color:var(--accent);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--bg3);border:1px solid var(--accent);color:var(--accent);padding:9px 22px;
+  border-radius:50px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s;z-index:9999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:800px){
+  .page{padding:16px;}
+  .select-row{grid-template-columns:1fr;}
+  
+  
+  
+  
+  header{padding:16px 18px;}
+}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    <div class="logo-text">
+      <h1>حاسبة المعدل الجزائري</h1>
+      <p>الجمهورية الجزائرية الديمقراطية الشعبية 🇩🇿</p>
+    </div>
+  </div>
+  <div class="live-badge"><span class="live-dot"></span>حساب فوري</div>
+</header>
+
+<div class="page">
+
+  <!-- SELECTS -->
+  <div class="card">
+    <div class="card-title">الجامعة · الكلية · التخصص</div>
+    <div class="select-row">
+      <div class="sel-wrap"><label>الجامعة</label>
+        <select id="selUni"><option value="">— الجامعة —</option></select></div>
+      <div class="sel-wrap"><label>الكلية</label>
+        <select id="selFac" disabled><option value="">— الكلية —</option></select></div>
+      <div class="sel-wrap"><label>التخصص</label>
+        <select id="selSpec" disabled><option value="">— التخصص —</option></select></div>
+    </div>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div>
+    <div class="subjects-header" id="subHeader" style="display:none">
+      <div class="card-title" style="margin-bottom:0">المواد الدراسية</div>
+      <button class="btn-add" id="btnAdd">＋ إضافة مادة</button>
+    </div>
+    <div id="subjectsArea">
+      <div class="empty-hint">
+        <span class="icon">📚</span>
+        <p>اختر جامعتك وكليتك وتخصصك<br>لتظهر المواد تلقائياً</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="results-panel" id="resultsPanel">
+    <div class="res-center">
+      <div class="avg-label">معدل الفصل</div>
+      <div class="big-avg" id="bigAvg">—</div>
+      <div class="avg-denom">/ 20</div>
+      <div class="verdict" id="verdict"></div>
+      <div class="motiv" id="motiv"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar">
+    <button class="btn-save" id="btnSave"><span>💾</span> حفظ في المتصفح</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════
+const DATA = {
+  "جامعة بسكرة (محمد خيضر)":{
+    "كلية العلوم الدقيقة وعلوم الطبيعة والحياة":{
+      "إعلام آلي":[
+        {name:"برمجة وهياكل بيانات",coeff:4,hasTD:true,hasTP:true},
+        {name:"قواعد البيانات",coeff:3,hasTD:true,hasTP:true},
+        {name:"الشبكات والاتصالات",coeff:3,hasTD:true,hasTP:false},
+        {name:"أنظمة التشغيل",coeff:3,hasTD:true,hasTP:true},
+        {name:"الرياضيات المعلوماتية",coeff:3,hasTD:true,hasTP:false},
+        {name:"اللغة الإنجليزية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "رياضيات":[
+        {name:"التحليل الرياضي",coeff:4,hasTD:true,hasTP:false},
+        {name:"الجبر الخطي",coeff:4,hasTD:true,hasTP:false},
+        {name:"الاحتمالات والإحصاء",coeff:3,hasTD:true,hasTP:false},
+        {name:"المعادلات التفاضلية",coeff:3,hasTD:true,hasTP:false},
+        {name:"الهندسة التحليلية",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "فيزياء":[
+        {name:"الكهرومغناطيسية",coeff:4,hasTD:true,hasTP:true},
+        {name:"ميكانيكا الكم",coeff:4,hasTD:true,hasTP:false},
+        {name:"الترموديناميك",coeff:3,hasTD:true,hasTP:true},
+        {name:"البصريات",coeff:3,hasTD:true,hasTP:true},
+        {name:"الفيزياء النووية",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+    "كلية العلوم والتكنولوجيا":{
+      "هندسة مدنية":[
+        {name:"مقاومة المواد",coeff:4,hasTD:true,hasTP:true},
+        {name:"ميكانيكا التربة",coeff:4,hasTD:true,hasTP:true},
+        {name:"الرسم الهندسي",coeff:3,hasTD:false,hasTP:true},
+        {name:"هيدروليكا",coeff:3,hasTD:true,hasTP:true},
+        {name:"رياضيات هندسية",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "هندسة الكهرباء":[
+        {name:"دوائر كهربائية",coeff:4,hasTD:true,hasTP:true},
+        {name:"إلكترونيك",coeff:4,hasTD:true,hasTP:true},
+        {name:"آلات كهربائية",coeff:3,hasTD:true,hasTP:true},
+        {name:"إشارات وأنظمة",coeff:3,hasTD:true,hasTP:false},
+        {name:"رياضيات تطبيقية",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "هندسة ميكانيكية":[
+        {name:"ميكانيكا الموائع",coeff:4,hasTD:true,hasTP:true},
+        {name:"مقاومة المواد",coeff:4,hasTD:true,hasTP:false},
+        {name:"الترموديناميك التطبيقي",coeff:3,hasTD:true,hasTP:true},
+        {name:"علم المواد",coeff:3,hasTD:true,hasTP:true},
+        {name:"الرسم الصناعي",coeff:3,hasTD:false,hasTP:true},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+    "كلية العلوم الاقتصادية والتجارية وعلوم التسيير":{
+      "علوم اقتصادية":[
+        {name:"الاقتصاد الجزئي",coeff:4,hasTD:true,hasTP:false},
+        {name:"الاقتصاد الكلي",coeff:4,hasTD:true,hasTP:false},
+        {name:"الرياضيات الاقتصادية",coeff:3,hasTD:true,hasTP:false},
+        {name:"المحاسبة العامة",coeff:3,hasTD:true,hasTP:false},
+        {name:"الإحصاء الاقتصادي",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "علوم مالية ومحاسبة":[
+        {name:"المحاسبة المعمقة",coeff:4,hasTD:true,hasTP:false},
+        {name:"التحليل المالي",coeff:4,hasTD:true,hasTP:false},
+        {name:"اقتصاد النقود والبنوك",coeff:3,hasTD:true,hasTP:false},
+        {name:"الرياضيات المالية",coeff:3,hasTD:true,hasTP:false},
+        {name:"الجباية والضرائب",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+    "كلية الحقوق والعلوم السياسية":{
+      "قانون خاص":[
+        {name:"القانون المدني",coeff:4,hasTD:true,hasTP:false},
+        {name:"القانون التجاري",coeff:3,hasTD:true,hasTP:false},
+        {name:"قانون العمل",coeff:3,hasTD:true,hasTP:false},
+        {name:"الإجراءات المدنية",coeff:3,hasTD:true,hasTP:false},
+        {name:"القانون الدولي الخاص",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "قانون عام":[
+        {name:"القانون الدستوري",coeff:4,hasTD:true,hasTP:false},
+        {name:"القانون الإداري",coeff:4,hasTD:true,hasTP:false},
+        {name:"القانون الجنائي",coeff:3,hasTD:true,hasTP:false},
+        {name:"المالية العامة",coeff:2,hasTD:true,hasTP:false},
+        {name:"القانون الدولي العام",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+    "كلية الآداب واللغات":{
+      "اللغة العربية وآدابها":[
+        {name:"النحو والصرف",coeff:3,hasTD:true,hasTP:false},
+        {name:"الأدب العربي القديم",coeff:3,hasTD:true,hasTP:false},
+        {name:"البلاغة والنقد",coeff:3,hasTD:true,hasTP:false},
+        {name:"اللسانيات العامة",coeff:3,hasTD:true,hasTP:false},
+        {name:"الأدب الحديث والمعاصر",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+  },
+  "جامعة الجزائر 1 (بن يوسف بن خدة)":{
+    "كلية الحقوق والعلوم السياسية":{
+      "قانون خاص":[
+        {name:"مدخل للقانون",coeff:3,hasTD:true,hasTP:false},
+        {name:"القانون المدني",coeff:4,hasTD:true,hasTP:false},
+        {name:"القانون التجاري",coeff:3,hasTD:true,hasTP:false},
+        {name:"قانون العمل",coeff:2,hasTD:true,hasTP:false},
+        {name:"الإجراءات المدنية",coeff:3,hasTD:true,hasTP:false},
+        {name:"اللغة الفرنسية القانونية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "قانون عام":[
+        {name:"القانون الدستوري",coeff:4,hasTD:true,hasTP:false},
+        {name:"القانون الإداري",coeff:3,hasTD:true,hasTP:false},
+        {name:"العلاقات الدولية",coeff:3,hasTD:true,hasTP:false},
+        {name:"القانون الجنائي",coeff:3,hasTD:true,hasTP:false},
+        {name:"المالية العامة",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الفرنسية القانونية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+    "كلية الطب":{
+      "طب عام":[
+        {name:"التشريح",coeff:4,hasTD:true,hasTP:true},
+        {name:"علم وظائف الأعضاء",coeff:4,hasTD:true,hasTP:true},
+        {name:"الكيمياء الحيوية",coeff:3,hasTD:true,hasTP:true},
+        {name:"علم الأحياء الخلوي",coeff:3,hasTD:true,hasTP:true},
+        {name:"فيزياء طبية",coeff:2,hasTD:true,hasTP:true},
+        {name:"اللغة الفرنسية الطبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+    "كلية العلوم الاقتصادية":{
+      "اقتصاد كمي":[
+        {name:"الرياضيات المالية",coeff:4,hasTD:true,hasTP:false},
+        {name:"الإحصاء الاقتصادي",coeff:4,hasTD:true,hasTP:false},
+        {name:"الاقتصاد الجزئي",coeff:3,hasTD:true,hasTP:false},
+        {name:"الاقتصاد الكلي",coeff:3,hasTD:true,hasTP:false},
+        {name:"المحاسبة العامة",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+  },
+  "جامعة العلوم والتكنولوجيا هواري بومدين (USTHB)":{
+    "كلية الإعلام الآلي":{
+      "هندسة البرمجيات":[
+        {name:"برمجة Java",coeff:4,hasTD:true,hasTP:true},
+        {name:"قواعد البيانات",coeff:3,hasTD:true,hasTP:true},
+        {name:"هياكل البيانات والخوارزميات",coeff:4,hasTD:true,hasTP:true},
+        {name:"الرياضيات المعلوماتية",coeff:3,hasTD:true,hasTP:false},
+        {name:"هندسة الأنظمة",coeff:3,hasTD:true,hasTP:false},
+        {name:"اللغة الإنجليزية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "أمن المعلومات":[
+        {name:"الشبكات والاتصالات",coeff:4,hasTD:true,hasTP:true},
+        {name:"التشفير وأمن المعطيات",coeff:4,hasTD:true,hasTP:false},
+        {name:"نظام التشغيل Linux",coeff:3,hasTD:true,hasTP:true},
+        {name:"برمجة الأنظمة",coeff:3,hasTD:true,hasTP:true},
+        {name:"الرياضيات التطبيقية",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الإنجليزية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "ذكاء اصطناعي":[
+        {name:"تعلم الآلة",coeff:4,hasTD:true,hasTP:true},
+        {name:"معالجة اللغات الطبيعية",coeff:3,hasTD:true,hasTP:false},
+        {name:"الإحصاء والاحتمالات",coeff:4,hasTD:true,hasTP:false},
+        {name:"برمجة Python",coeff:3,hasTD:false,hasTP:true},
+        {name:"الشبكات العصبية",coeff:3,hasTD:true,hasTP:true},
+        {name:"اللغة الإنجليزية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+    "كلية الرياضيات":{
+      "رياضيات تطبيقية":[
+        {name:"التحليل العددي",coeff:4,hasTD:true,hasTP:false},
+        {name:"الجبر الخطي",coeff:3,hasTD:true,hasTP:false},
+        {name:"الاحتمالات والإحصاء",coeff:4,hasTD:true,hasTP:false},
+        {name:"المعادلات التفاضلية",coeff:3,hasTD:true,hasTP:false},
+        {name:"التحليل الرياضي",coeff:3,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+  },
+  "جامعة قسنطينة 1 (الإخوة منتوري)":{
+    "كلية الهندسة المعمارية":{
+      "هندسة معمارية":[
+        {name:"مشروع معماري",coeff:6,hasTD:false,hasTP:true},
+        {name:"تاريخ العمارة",coeff:2,hasTD:true,hasTP:false},
+        {name:"الرسم المعماري",coeff:3,hasTD:false,hasTP:true},
+        {name:"البناء والتقنية",coeff:3,hasTD:true,hasTP:false},
+        {name:"الإعلام الآلي المعماري",coeff:2,hasTD:false,hasTP:true},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+    "كلية الآداب واللغات":{
+      "اللغة الإنجليزية":[
+        {name:"اللغويات",coeff:3,hasTD:true,hasTP:false},
+        {name:"الأدب الإنجليزي",coeff:3,hasTD:true,hasTP:false},
+        {name:"الترجمة",coeff:4,hasTD:true,hasTP:false},
+        {name:"مهارات الكتابة",coeff:3,hasTD:true,hasTP:false},
+        {name:"الأدب الأمريكي",coeff:2,hasTD:false,hasTP:false},
+        {name:"اللغة الفرنسية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+  },
+  "جامعة وهران 1 (أحمد بن بلة)":{
+    "كلية الاقتصاد":{
+      "مالية وبنوك":[
+        {name:"المحاسبة المالية",coeff:4,hasTD:true,hasTP:false},
+        {name:"التحليل المالي",coeff:4,hasTD:true,hasTP:false},
+        {name:"اقتصاد البنوك",coeff:3,hasTD:true,hasTP:false},
+        {name:"الرياضيات المالية",coeff:3,hasTD:true,hasTP:false},
+        {name:"القانون التجاري",coeff:2,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+  },
+  "المدرسة الوطنية العليا للمعلوماتية (ESI)":{
+    "قسم الهندسة":{
+      "هندسة البرمجيات والنظم":[
+        {name:"هندسة البرمجيات المتقدمة",coeff:5,hasTD:true,hasTP:true},
+        {name:"قواعد البيانات الموزعة",coeff:4,hasTD:true,hasTP:true},
+        {name:"الشبكات الحاسوبية",coeff:4,hasTD:true,hasTP:true},
+        {name:"المشروع الهندسي",coeff:5,hasTD:false,hasTP:true},
+        {name:"الرياضيات المطبقة",coeff:3,hasTD:true,hasTP:false},
+        {name:"الإنجليزية التقنية",coeff:2,hasTD:true,hasTP:false},
+      ],
+      "الذكاء الاصطناعي وعلوم البيانات":[
+        {name:"تعلم الآلة العميق",coeff:5,hasTD:true,hasTP:true},
+        {name:"معالجة البيانات الكبيرة",coeff:4,hasTD:false,hasTP:true},
+        {name:"رؤية حاسوبية",coeff:4,hasTD:true,hasTP:true},
+        {name:"مشروع الذكاء الاصطناعي",coeff:5,hasTD:false,hasTP:true},
+        {name:"الإحصاء التطبيقي",coeff:3,hasTD:true,hasTP:false},
+        {name:"الإنجليزية التقنية",coeff:2,hasTD:true,hasTP:false},
+      ],
+    },
+  },
+  "جامعة سطيف 1 (فرحات عباس)":{
+    "كلية التكنولوجيا":{
+      "هندسة إلكترونية":[
+        {name:"إلكترونيك متقدم",coeff:4,hasTD:true,hasTP:true},
+        {name:"معالجة الإشارات",coeff:4,hasTD:true,hasTP:true},
+        {name:"الاتصالات الرقمية",coeff:3,hasTD:true,hasTP:false},
+        {name:"ميكروإلكترونيك",coeff:3,hasTD:true,hasTP:true},
+        {name:"الرياضيات التطبيقية",coeff:3,hasTD:true,hasTP:false},
+        {name:"اللغة الأجنبية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+  },
+  "جامعة تلمسان (أبو بكر بلقايد)":{
+    "كلية العلوم والتكنولوجيا":{
+      "إعلام آلي":[
+        {name:"الخوارزميات المتقدمة",coeff:4,hasTD:true,hasTP:true},
+        {name:"قواعد البيانات",coeff:3,hasTD:true,hasTP:true},
+        {name:"الشبكات",coeff:3,hasTD:true,hasTP:true},
+        {name:"نظرية اللغات",coeff:3,hasTD:true,hasTP:false},
+        {name:"أنظمة التشغيل",coeff:3,hasTD:true,hasTP:true},
+        {name:"اللغة الإنجليزية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+  },
+  "جامعة ورقلة (قاصدي مرباح)":{
+    "كلية العلوم التطبيقية":{
+      "هندسة المحروقات":[
+        {name:"هندسة المكامن النفطية",coeff:5,hasTD:true,hasTP:true},
+        {name:"حفر الآبار",coeff:4,hasTD:true,hasTP:true},
+        {name:"نقل المحروقات",coeff:3,hasTD:true,hasTP:false},
+        {name:"الجيوفيزياء",coeff:3,hasTD:true,hasTP:true},
+        {name:"الرياضيات التطبيقية",coeff:3,hasTD:true,hasTP:false},
+        {name:"اللغة الإنجليزية",coeff:1,hasTD:false,hasTP:false},
+      ],
+      "إعلام آلي":[
+        {name:"البرمجة الكائنية",coeff:4,hasTD:true,hasTP:true},
+        {name:"قواعد البيانات",coeff:3,hasTD:true,hasTP:true},
+        {name:"هياكل المعطيات",coeff:4,hasTD:true,hasTP:true},
+        {name:"الشبكات",coeff:3,hasTD:true,hasTP:true},
+        {name:"الرياضيات المعلوماتية",coeff:3,hasTD:true,hasTP:false},
+        {name:"اللغة الإنجليزية",coeff:1,hasTD:false,hasTP:false},
+      ],
+    },
+  },
+};
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+var subjects = [];
+var LS_KEY = 'dz_gpa_v3';
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function(){
+  populateUni();
+  loadFromStorage();
+  document.getElementById('selUni').addEventListener('change', onUni);
+  document.getElementById('selFac').addEventListener('change', onFac);
+  document.getElementById('selSpec').addEventListener('change', onSpec);
+  document.getElementById('btnAdd').addEventListener('click', addSubject);
+  document.getElementById('btnSave').addEventListener('click', saveToStorage);
+});
+
+// ══════════════════════════════════════
+//  SELECTS
+// ══════════════════════════════════════
+function populateUni(){
+  var sel=document.getElementById('selUni');
+  Object.keys(DATA).forEach(function(u){
+    var o=document.createElement('option'); o.value=u; o.textContent=u; sel.appendChild(o);
+  });
+}
+function onUni(){
+  var uni=document.getElementById('selUni').value;
+  var fs=document.getElementById('selFac'), ss=document.getElementById('selSpec');
+  fs.innerHTML='<option value="">— الكلية —</option>';
+  ss.innerHTML='<option value="">— التخصص —</option>'; ss.disabled=true;
+  if(!uni){fs.disabled=true; clearSubjects(); return;}
+  Object.keys(DATA[uni]).forEach(function(f){
+    var o=document.createElement('option'); o.value=f; o.textContent=f; fs.appendChild(o);
+  });
+  fs.disabled=false; clearSubjects();
+}
+function onFac(){
+  var uni=document.getElementById('selUni').value, fac=document.getElementById('selFac').value;
+  var ss=document.getElementById('selSpec');
+  ss.innerHTML='<option value="">— التخصص —</option>';
+  if(!fac){ss.disabled=true; clearSubjects(); return;}
+  Object.keys(DATA[uni][fac]).forEach(function(s){
+    var o=document.createElement('option'); o.value=s; o.textContent=s; ss.appendChild(o);
+  });
+  ss.disabled=false; clearSubjects();
+}
+function onSpec(){
+  var uni=document.getElementById('selUni').value;
+  var fac=document.getElementById('selFac').value;
+  var spec=document.getElementById('selSpec').value;
+  if(!spec){clearSubjects();return;}
+  subjects=DATA[uni][fac][spec].map(function(s){
+    return {name:s.name,coeff:s.coeff,hasTD:s.hasTD,hasTP:s.hasTP,td:'',tp:'',exam:''};
+  });
+  renderAll();
+}
+
+// ══════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════
+function clearSubjects(){
+  subjects=[];
+  document.getElementById('subHeader').style.display='none';
+  document.getElementById('subjectsArea').innerHTML=
+    '<div class="empty-hint"><span class="icon">📚</span>'+
+    '<p>اختر جامعتك وكليتك وتخصصك<br>لتظهر المواد تلقائياً</p></div>';
+  document.getElementById('resultsPanel').classList.remove('visible');
+}
+
+function renderAll(){
+  document.getElementById('subHeader').style.display='flex';
+  document.getElementById('subjectsArea').innerHTML='<div class="subjects-grid" id="grid"></div>';
+  subjects.forEach(function(_,i){renderCard(i);});
+  recalc();
+}
+
+function renderCard(idx){
+  var sub=subjects[idx];
+  var grid=document.getElementById('grid');
+  if(!grid)return;
+  var old=document.getElementById('card_'+idx); if(old)old.remove();
+  var card=document.createElement('div');
+  card.className='sub-card'; card.id='card_'+idx;
+  card.style.animationDelay=(idx*0.04)+'s';
+  card.innerHTML=
+    '<div class="sub-strip" id="strip_'+idx+'"></div>'+
+    '<div class="sub-top">'+
+      '<input class="input-name" type="text" value="'+esc(sub.name)+'" placeholder="اسم المادة">'+
+      '<div class="coeff-wrap"><span class="coeff-lbl">×</span>'+
+        '<input class="input-coeff" type="number" min="1" max="10" value="'+sub.coeff+'"></div>'+
+      '<button class="btn-del" title="حذف">✕</button>'+
+    '</div>'+
+    '<div class="toggles">'+
+      '<button class="tog'+(sub.hasTD?' on-td':'')+'" data-t="td">TD</button>'+
+      '<button class="tog'+(sub.hasTP?' on-tp':'')+'" data-t="tp">TP</button>'+
+      '<span class="exam-pill">Exam</span>'+
+    '</div>'+
+    '<div class="grade-row" id="gr_'+idx+'">'+buildGrades(idx,sub)+'</div>'+
+    '<div class="sub-result"><span class="lbl">نقطة المادة</span>'+
+      '<span class="sub-score" id="sc_'+idx+'">—</span></div>';
+  grid.appendChild(card);
+  card.querySelector('.input-name').addEventListener('input',function(){subjects[idx].name=this.value;});
+  card.querySelector('.input-coeff').addEventListener('input',function(){
+    subjects[idx].coeff=Math.max(1,parseFloat(this.value)||1); recalc();
+  });
+  card.querySelector('.btn-del').addEventListener('click',function(){
+    subjects.splice(idx,1); renderAll();
+  });
+  card.querySelectorAll('.tog').forEach(function(btn){
+    btn.addEventListener('click',function(){toggleType(idx,btn.dataset.t);});
+  });
+  bindGrades(idx);
+}
+
+function buildGrades(idx,sub){
+  var anyAct=sub.hasTD||sub.hasTP, ePct=anyAct?'60%':'100%', h='';
+  if(sub.hasTD)
+    h+='<div class="grade-field"><label>TD</label><span class="pct-tag">20%</span>'+
+       '<input type="number" min="0" max="20" step="0.25" placeholder="—" id="td_'+idx+'" value="'+sub.td+'"></div>';
+  if(sub.hasTP)
+    h+='<div class="grade-field"><label>TP</label><span class="pct-tag">20%</span>'+
+       '<input type="number" min="0" max="20" step="0.25" placeholder="—" id="tp_'+idx+'" value="'+sub.tp+'"></div>';
+  h+='<div class="grade-field"><label>Exam</label><span class="pct-tag">'+ePct+'</span>'+
+     '<input type="number" min="0" max="20" step="0.25" placeholder="—" id="ex_'+idx+'" value="'+sub.exam+'"></div>';
+  return h;
+}
+
+function bindGrades(idx){
+  ['td','tp','ex'].forEach(function(t){
+    var el=document.getElementById(t+'_'+idx);
+    if(el)el.addEventListener('input',function(){onGrade(idx);});
+  });
+}
+
+function toggleType(idx,t){
+  var sub=subjects[idx];
+  if(t==='td'){sub.hasTD=!sub.hasTD; if(!sub.hasTD)sub.td='';}
+  else{sub.hasTP=!sub.hasTP; if(!sub.hasTP)sub.tp='';}
+  var card=document.getElementById('card_'+idx);
+  card.querySelectorAll('.tog').forEach(function(btn){
+    btn.className='tog'+(btn.dataset.t==='td'?(sub.hasTD?' on-td':''):(sub.hasTP?' on-tp':''));
+  });
+  document.getElementById('gr_'+idx).innerHTML=buildGrades(idx,sub);
+  bindGrades(idx); onGrade(idx);
+}
+
+function addSubject(){
+  subjects.push({name:'مادة جديدة',coeff:2,hasTD:true,hasTP:false,td:'',tp:'',exam:''});
+  var grid=document.getElementById('grid');
+  if(!grid){renderAll();return;}
+  renderCard(subjects.length-1);
+  setTimeout(function(){
+    var c=document.getElementById('card_'+(subjects.length-1));
+    if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
+  },100);
+}
+
+// ══════════════════════════════════════
+//  CALC
+// ══════════════════════════════════════
+function calcScore(idx){
+  var sub=subjects[idx];
+  var exEl=document.getElementById('ex_'+idx); if(!exEl)return null;
+  var exv=parseFloat(exEl.value); if(isNaN(exv))return null;
+  if(!sub.hasTD&&!sub.hasTP)return exv;
+  var tdEl=document.getElementById('td_'+idx), tpEl=document.getElementById('tp_'+idx);
+  var tdv=sub.hasTD&&tdEl?(parseFloat(tdEl.value)||0):0;
+  var tpv=sub.hasTP&&tpEl?(parseFloat(tpEl.value)||0):0;
+  if(sub.hasTD&&sub.hasTP)return((tdv+tpv)/2)*0.4+exv*0.6;
+  return(sub.hasTD?tdv:tpv)*0.4+exv*0.6;
+}
+
+function onGrade(idx){
+  var sub=subjects[idx];
+  ['td','tp','ex'].forEach(function(t){
+    var el=document.getElementById(t+'_'+idx); if(!el)return;
+    el.classList.remove('ok','err');
+    if(el.value==='')return;
+    var n=parseFloat(el.value);
+    (isNaN(n)||n<0||n>20)?el.classList.add('err'):el.classList.add('ok');
+  });
+  var tdEl=document.getElementById('td_'+idx), tpEl=document.getElementById('tp_'+idx), exEl=document.getElementById('ex_'+idx);
+  if(tdEl)sub.td=tdEl.value; if(tpEl)sub.tp=tpEl.value; if(exEl)sub.exam=exEl.value;
+
+  var score=calcScore(idx);
+  var scEl=document.getElementById('sc_'+idx);
+  var card=document.getElementById('card_'+idx);
+  if(score===null){
+    scEl.textContent='—'; scEl.className='sub-score';
+    card.classList.remove('passing','failing');
+  }else{
+    scEl.textContent=(Math.round(score*100)/100).toFixed(2);
+    if(score>=10){scEl.className='sub-score pass';card.classList.add('passing');card.classList.remove('failing');}
+    else{scEl.className='sub-score fail';card.classList.add('failing');card.classList.remove('passing');}
+  }
+  recalc();
+}
+
+// ══════════════════════════════════════
+//  RECALC (grades + credit)
+// ══════════════════════════════════════
+function recalc(){
+  var tp=0,tc=0,filled=0,passed=0,failed=0;
+  subjects.forEach(function(_,idx){
+    var s=calcScore(idx);
+    if(s!==null){
+      var c=Math.max(1,parseFloat(subjects[idx].coeff)||1);
+      tp+=s*c; tc+=c; filled++;
+      if(s>=10)passed++; else failed++;
+    }
+  });
+
+  if(filled===0){
+    document.getElementById('resultsPanel').classList.remove('visible');
+    return;
+  }
+  document.getElementById('resultsPanel').classList.add('visible');
+
+  var avg=tp/tc;
+  var avgEl=document.getElementById('bigAvg');
+  avgEl.textContent=(Math.round(avg*100)/100).toFixed(2);
+  avgEl.className='big-avg '+(avg>=10?'pass':'fail');
+
+  var verEl=document.getElementById('verdict');
+  verEl.textContent=avg>=10?'✓ ناجح / Admis':'✗ راسب / Ajourné';
+  verEl.className='verdict visible '+(avg>=10?'pass':'fail');
+
+  var PASS_MSGS=[
+    'عمل رائع! 🌟 المثابرة دائماً تُؤتي ثمارها.',
+    'أحسنتِ! 🎯 هذا النجاح نتيجة جهدك الحقيقي.',
+    'ممتاز! 💪 واصلي على نفس المستوى في الفصل القادم.',
+    'تهانيّ! 🏆 الكفاح يصنع المستقبل وأنتِ دليل على ذلك.',
+  ];
+  var FAIL_MSGS=[
+    'لا تيأسي 💙 — كل عثرة هي فرصة للتعلم والنهوض أقوى.',
+    'الفشل ليس النهاية، بل بداية جديدة 🔄 — حددي نقاط ضعفك وابدئي من جديد.',
+    'الطريق الصعب يصنع أقوى الناس 🌱 — أنتِ قادرة على التجاوز.',
+    'كل بطل مرّ بلحظة صعبة 🌙 — الفجر يأتي بعد أحلك الليالي.',
+  ];
+
+  var msgs=avg>=10?PASS_MSGS:FAIL_MSGS;
+  var motEl=document.getElementById('motiv');
+  motEl.textContent=msgs[Math.floor(Math.random()*msgs.length)];
+  motEl.className='motiv visible '+(avg>=10?'pass':'fail');
+}
+
+// ══════════════════════════════════════
+//  LOCALSTORAGE
+// ══════════════════════════════════════
+function saveToStorage(){
+  try{
+    localStorage.setItem(LS_KEY,JSON.stringify({
+      uni:document.getElementById('selUni').value,
+      fac:document.getElementById('selFac').value,
+      spec:document.getElementById('selSpec').value,
+      subjects:subjects
+    }));
+    var btn=document.getElementById('btnSave');
+    btn.classList.add('saved'); btn.innerHTML='<span>✓</span> تم الحفظ!';
+    showToast('✓ تم حفظ بياناتك في المتصفح');
+    setTimeout(function(){btn.classList.remove('saved');btn.innerHTML='<span>💾</span> حفظ في المتصفح';},2500);
+  }catch(e){}
+}
+
+function loadFromStorage(){
+  try{
+    var raw=localStorage.getItem(LS_KEY); if(!raw)return;
+    var st=JSON.parse(raw); if(!st||!st.uni)return;
+    document.getElementById('selUni').value=st.uni; onUni();
+    setTimeout(function(){
+      document.getElementById('selFac').value=st.fac; onFac();
+      setTimeout(function(){
+        document.getElementById('selSpec').value=st.spec;
+        subjects=st.subjects||[];
+        if(subjects.length>0){
+          document.getElementById('subHeader').style.display='flex';
+          document.getElementById('subjectsArea').innerHTML='<div class="subjects-grid" id="grid"></div>';
+          subjects.forEach(function(_,i){renderCard(i);});
+          subjects.forEach(function(sub,idx){
+            if(sub.td){var e=document.getElementById('td_'+idx);if(e){e.value=sub.td;e.classList.add('ok');}}
+            if(sub.tp){var e=document.getElementById('tp_'+idx);if(e){e.value=sub.tp;e.classList.add('ok');}}
+            if(sub.exam){var e=document.getElementById('ex_'+idx);if(e){e.value=sub.exam;e.classList.add('ok');}}
+            onGrade(idx);
+          });
+        }
+      },50);
+    },50);
+    showToast('📂 تم استرجاع بياناتك المحفوظة');
+  }catch(e){}
+}
+
+// ══════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2800);
+}
+</script>
+</body>
+</html>
